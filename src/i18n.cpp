@@ -33,8 +33,10 @@ std::wstring Lower(std::wstring s) {
 }
 
 std::wstring Wide(const std::string& s) {
+    if (s.empty()) return {};
     int n = MultiByteToWideChar(CP_UTF8, 0, s.data(), (int)s.size(), nullptr, 0);
-    std::wstring w(n, 0);
+    if (n <= 0) return {};
+    std::wstring w((size_t)n, 0);
     MultiByteToWideChar(CP_UTF8, 0, s.data(), (int)s.size(), w.data(), n);
     return w;
 }
@@ -128,14 +130,16 @@ void LoadFolder(const std::wstring& dir) {
     HANDLE f = FindFirstFileW((dir + L"\\*.txt").c_str(), &fd);
     if (f == INVALID_HANDLE_VALUE) return;
     do {
+        if (fd.dwFileAttributes & FILE_ATTRIBUTE_DIRECTORY) continue;
         std::wstring file = fd.cFileName;
-        if (file.empty() || file[0] == L'_' || fd.nFileSizeLow > 512 * 1024) continue;  // the template, or not a phrase list
+        if (file.size() <= 4 || file[0] == L'_' || fd.nFileSizeHigh != 0 || fd.nFileSizeLow > 512 * 1024) continue;  // the template, or not a phrase list
         HANDLE h = CreateFileW((dir + L"\\" + file).c_str(), GENERIC_READ, FILE_SHARE_READ, nullptr, OPEN_EXISTING, 0, nullptr);
         if (h == INVALID_HANDLE_VALUE) continue;
         std::string data(fd.nFileSizeLow, '\0');
         DWORD got = 0;
-        ReadFile(h, data.data(), (DWORD)data.size(), &got, nullptr);
+        BOOL readOk = ReadFile(h, data.data(), (DWORD)data.size(), &got, nullptr);
         CloseHandle(h);
+        if (!readOk) continue;
         data.resize(got);
         AddSource(data, file.substr(0, file.size() - 4));
     } while (FindNextFileW(f, &fd));
@@ -226,8 +230,10 @@ void OpenUserFolder() {
     std::wstring tmpl = dir + L"\\_template.txt";  // refreshed every time, so it always lists the current phrases
     HANDLE h = CreateFileW(tmpl.c_str(), GENERIC_WRITE, 0, nullptr, CREATE_ALWAYS, FILE_ATTRIBUTE_NORMAL, nullptr);
     if (h != INVALID_HANDLE_VALUE) {
-        DWORD w;
-        WriteFile(h, g_template.data(), (DWORD)g_template.size(), &w, nullptr);
+        if (g_template.size() <= MAXDWORD) {
+            DWORD w = 0;
+            WriteFile(h, g_template.data(), (DWORD)g_template.size(), &w, nullptr);
+        }
         CloseHandle(h);
     }
     ShellExecuteW(nullptr, L"open", dir.c_str(), nullptr, nullptr, SW_SHOWNORMAL);
@@ -236,6 +242,7 @@ void OpenUserFolder() {
 }  // namespace i18n
 
 const wchar_t* T(const wchar_t* en) {
+    if (!en) return L"";
     if (g_phrases.empty()) return en;
     auto it = g_phrases.find(en);
     return it == g_phrases.end() ? en : it->second.c_str();

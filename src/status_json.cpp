@@ -119,6 +119,7 @@ bool WriteStatusSnapshot(const std::vector<StatusDevice>& devices, const std::st
     CreateDirectoryW(path.substr(0, slash).c_str(), nullptr);  // ERROR_ALREADY_EXISTS is fine
 
     std::string json = BuildStatusJson(devices, source, lowThreshold, IsoTimestampNow());
+    if (json.size() > MAXDWORD) return false;
     std::wstring tmp = path + L".tmp";
     HANDLE f = CreateFileW(tmp.c_str(), GENERIC_WRITE, 0, nullptr, CREATE_ALWAYS, FILE_ATTRIBUTE_NORMAL, nullptr);
     if (f == INVALID_HANDLE_VALUE) return false;
