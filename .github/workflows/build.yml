@@ -79,8 +79,8 @@ jobs:
           path: dist
       - uses: softprops/action-gh-release@3bb12739c298aeb8a4eeaf626c5b8d85266b0e65 # v2
         with:
-          draft: true
+          draft: false
           files: dist/*
           append_body: true
           body: |
-            Enjoying BatteryHub? Support it on [Ko-fi](https://ko-fi.com/krisgfx), [PayPal](https://www.paypal.com/paypalme/krisgfx) or [GitHub Sponsors](https://github.com/sponsors/krisgfx9).
+            **BatteryHub (Edición Español)** — Instalador de Windows (`BatteryHub-Setup-*.exe`) y versión portátil (`BatteryHub-*-portable.zip`).
