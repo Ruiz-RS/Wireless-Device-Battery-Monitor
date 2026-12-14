@@ -36,7 +36,7 @@ Compression=lzma2/max
 SolidCompression=yes
 WizardStyle=modern
 CloseApplications=no
-; English, or Simplified Chinese on a Chinese Windows (PR #43); no language prompt.
+; Español, inglés y chino simplificado según el idioma de Windows.
 ShowLanguageDialog=auto
 ; Authenticode signing, only when build-installer.ps1 gets -SignCommand (it defines Sign and the "sign" tool).
 #ifdef Sign
@@ -45,12 +45,20 @@ SignedUninstaller=yes
 #endif
 
 [Languages]
+Name: "spanish"; MessagesFile: "compiler:Languages\Spanish.isl"
 Name: "english"; MessagesFile: "compiler:Default.isl"
 Name: "chinesesimp"; MessagesFile: "Languages\ChineseSimplified.isl"
 
 [CustomMessages]
+spanish.AutostartTask=Iniciar BatteryHub al iniciar sesión en Windows
+spanish.LaunchNow=Iniciar BatteryHub ahora
+spanish.CloseAppError=BatteryHub no pudo cerrarse. Ciérralo manualmente e intenta actualizar de nuevo.
 english.AutostartTask=Start BatteryHub when I sign in to Windows
+english.LaunchNow=Start BatteryHub now
+english.CloseAppError=BatteryHub could not close. Close it and try updating again.
 chinesesimp.AutostartTask=登录 Windows 时启动 BatteryHub
+chinesesimp.LaunchNow=立即启动 BatteryHub
+chinesesimp.CloseAppError=BatteryHub could not close. Close it and try updating again.
 
 [Tasks]
 Name: "autostart"; Description: "{cm:AutostartTask}"
@@ -70,7 +78,7 @@ Type: files; Name: "{autoprograms}\Wireless Battery.lnk"
 Name: "{autoprograms}\BatteryHub"; Filename: "{app}\BatteryHub.exe"
 
 [Run]
-Filename: "{app}\BatteryHub.exe"; Description: "Start BatteryHub now"; Flags: nowait postinstall skipifsilent; Check: not IsUpdate
+Filename: "{app}\BatteryHub.exe"; Description: "{cm:LaunchNow}"; Flags: nowait postinstall skipifsilent; Check: not IsUpdate
 Filename: "https://ko-fi.com/krisgfx"; Description: "Enjoying BatteryHub? Support it on Ko-fi"; Flags: shellexec postinstall unchecked skipifsilent nowait runasoriginaluser
 
 [UninstallRun]
@@ -115,7 +123,7 @@ begin
     if QuitRunningApp() then
       AppClosedForUpdate := True
     else
-      Result := 'BatteryHub could not close. Close it and try updating again.';
+      Result := CustomMessage('CloseAppError');
   end;
 end;
 

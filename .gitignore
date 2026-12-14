@@ -13,3 +13,7 @@ web/node_modules/
 web/.next/
 web/out/
 web/next-env.d.ts
+installer/ModernSetup/bin/
+installer/ModernSetup/obj/
+installer/ModernSetup.Tests/bin/
+installer/ModernSetup.Tests/obj/
